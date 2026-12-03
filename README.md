@@ -73,3 +73,7 @@ El importador verifica el SHA-256 de cada fuente antes de procesarla.
 Los PDF originales no se incluyen en el repositorio.
 
 Consulta `docs/VERIFICACION-2026-11-26.md` para conocer alcance y pruebas.
+
+## Pulido editorial (3 de diciembre de 2026)
+
+45 lecturas disponibles y 24 fichas restringidas separadas; versos, viñetas y listas completos en el lector. Nueva paleta, 32 portadas WebP, narración sin notas de interfaz y memorama con identidad propia. Pío se animó en Blender y usa WebP prerenderizados para funcionar también en móviles y sin conexión. La caché v9 incluye los 13 clásicos desde la primera carga. Consulta `docs/REVISION-2026-12-03.md`.
