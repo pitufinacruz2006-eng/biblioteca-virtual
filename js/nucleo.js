@@ -492,7 +492,7 @@
       voz.hablar(texto, boton);
     },
     probar() {
-      voz.hablar("Hola, soy Draco. Así se escuchará la lectura en voz alta de la biblioteca.");
+      voz.hablar("Hola, soy Pío. Así se escuchará la lectura en voz alta de la biblioteca.");
     }
   };
   BV.voz = voz;
@@ -882,7 +882,7 @@
         <div class="portada paleta-${paleta}${mini ? " portada--mini" : ""}" aria-hidden="true">
           <span class="portada__serie">${esc(serie)}</span>
           <span class="portada__marco"></span>
-          <span class="portada__icono" style="width:90%;height:auto;aspect-ratio:8/5"><img src="assets/arte/${esc(recurso.id)}.svg" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:8px"></span>
+          <span class="portada__icono portada__ilustracion"><img src="${esc((window.BV_ARTE || {})[recurso.id]?.archivo || `assets/arte/${recurso.id}.svg`)}" alt="" width="768" height="512" loading="lazy" decoding="async"></span>
           <span class="portada__texto">
             <span class="portada__titulo ${claseTitulo}">${esc(titulo)}</span>
             <span class="portada__autor">${esc(recurso.autor || "Biblioteca Virtual")}</span>

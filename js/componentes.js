@@ -30,7 +30,7 @@
     const lectura = estado().lectura[recurso.id];
     const nivel = nivelCorto(recurso);
     const accesoClase = recurso.acceso === "abierto" ? "abierto" : "ficha";
-    const accesoTexto = recurso.acceso === "abierto" ? (recurso.tipo === "pdf" ? "Clásico" : "Versión propia") : "Ficha";
+    const accesoTexto = BV.contenido.info(recurso).etiqueta;
     const indice = opciones.indice || 0;
     let progreso = "";
     if (lectura && lectura.percent > 0) {
@@ -45,7 +45,7 @@
             <p>${esc(recurso.autor || "Biblioteca Virtual")}</p>
             <div class="tarjeta-libro__meta">
               <span class="${accesoClase}">${icono(recurso.tipo === "pdf" ? "archivo" : recurso.acceso === "abierto" ? "libro" : "candado", "icono--xs")} ${accesoTexto}</span>
-              <span>${esc(nivel)}</span>
+              <span>${esc(nivel)} · ${esc(recurso.tiempo || "")}</span>
             </div>
             ${progreso}
           </div>

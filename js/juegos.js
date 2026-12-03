@@ -27,6 +27,7 @@
   }
 
   function resultado({ titulo, mensaje, estrellas, datos = [], acciones = [], nota = "" }) {
+    queueMicrotask(()=>document.dispatchEvent(new CustomEvent("bv:reto",{detail:{final:true}})));
     return `<div class="resultado-juego">
       <div class="resultado-juego__icono">${icono(estrellas === 3 ? "corona" : estrellas === 2 ? "medalla" : "estrella")}</div>
       <h2>${esc(titulo)}</h2>
@@ -56,7 +57,7 @@
       <div class="contenedor">
         <div class="juego-cabecera">
           <a class="boton boton--pequeno juego-cabecera__volver" href="#/juegos">${icono("atras")} Volver</a>
-          <div class="juego-cabecera__titulo"><span class="etiqueta">Juego educativo</span><h1>${esc(titulo)}</h1><p>${esc(descripcion)}</p></div>
+          <div class="juego-emblema" aria-hidden="true">${icono(D.juegosLista().find(j=>j.clave===clave)?.icono || "juego")}<small>${esc(clave === "memorama" ? "PARES" : "BV")}</small></div><div class="juego-cabecera__titulo"><span class="etiqueta">Club de juegos · Biblioteca Virtual</span><h1>${esc(titulo)}</h1><p>${esc(descripcion)}</p></div>
           <div class="juego-cabecera__acciones">
             <button type="button" class="boton boton--pequeno" data-imprimir-juego>${icono("descargar")} Descargar PDF</button>
             ${acciones}
@@ -479,7 +480,7 @@
       <div class="memorama-tablero" id="memo-tablero" style="--cols:${total <= 6 ? 4 : total <= 8 ? 4 : 5}">
         ${baraja.map((carta, i) => `<button type="button" class="carta-memoria" data-i="${i}" data-id="${carta.id}" aria-pressed="false" aria-label="Carta ${i + 1}, sin descubrir">
           <span class="carta-memoria__interior">
-            <span class="carta-memoria__cara carta-memoria__dorso">${icono("chispas")}</span>
+            <span class="carta-memoria__cara carta-memoria__dorso"><img src="assets/img/pio-quieto.webp" alt="" width="70" height="70"></span>
             <span class="carta-memoria__cara carta-memoria__frente">${icono(ICONOS_MEMORAMA[carta.icono] || "estrella")}<span class="carta-memoria__nombre">${esc(carta.nombre)}</span></span>
           </span>
         </button>`).join("")}
@@ -503,7 +504,7 @@
     };
     tablero.addEventListener("click", (e) => {
       const boton = e.target.closest(".carta-memoria");
-      if (!boton || bloqueado || boton.classList.contains("emparejada") || boton.getAttribute("aria-pressed") === "true") return;
+      if (!boton || bloqueado || boton.classList.contains("carta-memoria--emparejada") || boton.getAttribute("aria-pressed") === "true") return;
       boton.setAttribute("aria-pressed", "true");
       abiertas.push(boton);
       if (abiertas.length < 2) return;
@@ -514,6 +515,7 @@
         a.classList.add("carta-memoria--emparejada");
         b.classList.add("carta-memoria--emparejada");
         emparejadas.add(a.dataset.id);
+        document.dispatchEvent(new CustomEvent("bv:reto", {detail:{parejas:emparejadas.size}}));
         abiertas = [];
         BV.sonido("correcto");
         if (emparejadas.size === pares.length && !terminado) {

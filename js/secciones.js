@@ -58,7 +58,7 @@
             <div class="hero__escena" id="hero-escena">
               ${flotantes.map((r, i) => `<div class="hero__libro-flotante hero__libro-flotante--${i + 1}">${BV.portadaHTML(r, { mini: true })}</div>`).join("")}
               <div class="hero__marco">
-                <img src="assets/svg/hero-biblioteca.svg" alt="Ilustración de una biblioteca mágica de noche: estanterías, libros flotantes, una ventana con castillo y un búho que acompaña." width="800" height="670" fetchpriority="high">
+                <img src="assets/arte/luna-papel.webp" alt="Una niña comparte una luna de papel con su abuelo junto a una ventana." width="800" height="670" fetchpriority="high">
               </div>
               <img class="hero__mascota" src="assets/svg/mascota-draco.svg" alt="Pío, el pollito lector de la biblioteca" width="148" height="148">
               <div class="hero__burbuja">¡Hola! Soy Pío. ¿Busco una historia para ti?</div>
@@ -212,7 +212,7 @@
       genero: params.genero || "",
       nivel: params.nivel || "",
       tipo: params.tipo || "",
-      acceso: params.acceso || "",
+      acceso: params.acceso || (params.tipo === "ficha" ? "restringido" : "abierto"),
       q: params.q || "",
       orden: params.orden || "relevancia"
     };
@@ -223,7 +223,7 @@
     if (f.genero) lista = lista.filter((r) => D.generoDe(r) === f.genero);
     if (f.nivel) lista = lista.filter((r) => (r.niveles || []).includes(f.nivel));
     if (f.tipo) lista = lista.filter((r) => r.tipo === f.tipo);
-    if (f.acceso) lista = lista.filter((r) => r.acceso === f.acceso);
+    if (f.acceso && f.acceso !== "todos") lista = lista.filter((r) => r.acceso === f.acceso);
     if (f.q) {
       const q = normalizar(f.q);
       lista = lista.filter((r) => normalizar(`${r.titulo} ${r.autor} ${r.descripcion} ${(r.etiquetas || []).join(" ")} ${r.subgenero} ${r.genero} ${r.serie || ""}`).includes(q));
@@ -263,15 +263,15 @@
         <div class="filtro-grupo">
           <h3>Tipo de recurso</h3>
           ${opciones("tipo", "", "Todos", undefined, f.tipo)}
-          ${opciones("tipo", "pdf", "Clásicos", 13, f.tipo)}
-          ${opciones("tipo", "texto", "Texto", 18, f.tipo)}
-          ${opciones("tipo", "ficha", "Ficha", 24, f.tipo)}
+          ${opciones("tipo", "pdf", "Clásicos", D.CATALOGO.filter(r=>r.tipo==="pdf").length, f.tipo)}
+          ${opciones("tipo", "texto", "Versiones propias", D.CATALOGO.filter(r=>r.tipo==="texto").length, f.tipo)}
+          ${opciones("tipo", "ficha", "Fichas sin texto", D.CATALOGO.filter(r=>r.tipo==="ficha").length, f.tipo)}
         </div>
         <div class="filtro-grupo">
           <h3>Disponibilidad</h3>
-          ${opciones("acceso", "", "Todo el catálogo", undefined, f.acceso)}
-          ${opciones("acceso", "abierto", "Abierto para leer", 31, f.acceso)}
-          ${opciones("acceso", "restringido", "Solo ficha", 24, f.acceso)}
+          ${opciones("acceso", "todos", "Todo el catálogo", undefined, f.acceso)}
+          ${opciones("acceso", "abierto", "Disponible para leer", D.abiertos().length, f.acceso)}
+          ${opciones("acceso", "restringido", "Solo ficha · sin texto", D.CATALOGO.filter(r=>r.acceso!=="abierto").length, f.acceso)}
         </div>
         <div class="filtro-grupo">
           <h3>Ordenar por</h3>
@@ -293,7 +293,7 @@
             <div>
               ${C.breadcrumbs([{ texto: "Inicio", url: "#/inicio" }, { texto: "Biblioteca" }])}
               <h1>La biblioteca completa</h1>
-              <p>Encuentra clásicos, cuentos, poemas, leyendas, teatro y fichas informativas. Filtra por género, nivel o disponibilidad; los recursos con candado solo muestran su ficha por derechos de autor.</p>
+              <p>Elige una lectura por nivel, género o duración. Las fichas sin texto se consultan aparte: no son libros incompletos.</p><a class="boton-enlace" href="#/biblioteca?acceso=restringido">Consultar las 24 fichas sin texto</a>
             </div>
             <button type="button" class="boton filtros-movil" id="btn-filtros-movil" aria-expanded="false" aria-controls="panel-filtros">${icono("filtro")} Filtros</button>
           </div>`)}
@@ -505,7 +505,7 @@
             ${destacado ? `<div class="cuento-destacado">
               <div>${BV.portadaHTML(destacado)}</div>
               <div class="cuento-destacado__texto">
-                <span class="etiqueta etiqueta--dorada">Cuento original</span>
+                <span class="etiqueta etiqueta--dorada">${destacado.tipo === "pdf" ? "Cuento clásico" : "Cuento de la biblioteca"}</span>
                 <h2>${esc(destacado.titulo)}</h2>
                 <p>${esc(destacado.descripcion)}</p>
                 <div class="fila">
@@ -520,7 +520,7 @@
               <a href="#/biblioteca?genero=narrativo&nivel=primaria"><span class="etiqueta">Primaria</span><strong>Clásicos y fábulas</strong><span>Aventuras con personajes que aprenden algo en el camino.</span></a>
               <a href="#/biblioteca?genero=narrativo&nivel=secundaria"><span class="etiqueta etiqueta--turquesa">Secundaria</span><strong>Leyendas y novelas</strong><span>Misterio, tradición oral e historias para pensar.</span></a>
             </div>
-            <div class="seccion__cabecera"><div><span class="etiqueta">Antología abierta</span><h2>Elige un cuento</h2><p>Filtra por etapa educativa sin salir de esta página.</p></div>
+            <div class="seccion__cabecera"><div><span class="etiqueta">Antología abierta</span><h2>Elige un cuento</h2><p>Solo lecturas disponibles. Los microcuentos son historias muy breves con su propio final.</p></div>
               <div class="fila" role="group" aria-label="Filtrar cuentos por nivel">
                 <button type="button" class="boton boton--pequeno" data-filtro-cuento="todos" aria-pressed="true">Todos</button>
                 ${window.BV_NIVELES.map((n) => `<button type="button" class="boton boton--pequeno" data-filtro-cuento="${n.id}" aria-pressed="false">${esc(n.nombre)}</button>`).join("")}
@@ -903,8 +903,8 @@
                 <p class="ficha-recurso__descripcion">${esc(r.descripcion)}</p>
                 ${r.portadaOriginal ? `<p><a href="${esc(r.fuenteUrl)}" target="_blank" rel="noopener">${esc(r.portadaCredito)} · Consultar fuente</a></p><p class="texto-ayuda">Edición digital. Derechos Reservados. Biblioteca Digital © Instituto Latinoamericano de la Comunicación Educativa ILCE.</p>` : r.tipo === "texto" ? `<p class="texto-ayuda">Texto o adaptación creada para esta biblioteca. No es una transcripción de una edición histórica.</p>` : ""}
                 <div class="ficha-meta">
-                  <div><span>Tipo</span><strong>${r.tipo === "pdf" ? "PDF" : r.tipo === "texto" ? "Texto" : "Ficha"}</strong></div>
-                  <div><span>Páginas</span><strong>${r.paginas || "—"}</strong></div>
+                  <div><span>Lectura</span><strong>${esc(BV.contenido.info(r).etiqueta)}</strong></div>
+                  <div><span>${r.tipo === "texto" ? "Extensión" : "Páginas de la fuente"}</span><strong>${r.tipo === "texto" ? `${BV.contenido.info(r).palabras} palabras` : r.paginas || "—"}</strong></div>
                   <div><span>Tiempo</span><strong>${esc(r.tiempo || "—")}</strong></div>
                   <div><span>Acceso</span><strong>${r.acceso === "abierto" ? "Abierto" : "Solo ficha"}</strong></div>
                 </div>
@@ -1003,7 +1003,7 @@
                     <div class="info-tarjeta"><h3>${icono("archivo")} PDF generado</h3><p>El botón «Descargar PDF» abre la impresión del navegador. El archivo se crea con portada, índice, capítulos y tipografía propia; no es una copia del PDF original.</p></div>
                     <div class="info-tarjeta"><h3>${icono("formas")} Lucide</h3><p>Familia de iconos de código abierto, licencia ISC. Los iconos se distribuyen como sprite SVG local.</p></div>
                     <div class="info-tarjeta"><h3>${icono("texto")} Baloo 2 y Nunito</h3><p>Tipografías de Google Fonts bajo SIL Open Font License 1.1, incluidas localmente con sus licencias.</p></div>
-                    <div class="info-tarjeta"><h3>${icono("paleta")} Ilustraciones</h3><p>Escenas, portadas de textos propios, mascota e iconos personalizados creados para este proyecto como SVG originales.</p></div>
+                    <div class="info-tarjeta"><h3>${icono("paleta")} Ilustraciones</h3><p>Portadas de las versiones propias: ilustraciones creadas con apoyo de inteligencia artificial y revisión editorial. Pío: modelo y animaciones originales realizados en Blender. Los iconos mantienen sus licencias originales.</p></div>
                   </div>
                   <p>El catálogo y los textos se basan en los archivos proporcionados; no se inventaron autores, fechas ni datos editoriales. Las descripciones y adaptaciones son redacción propia.</p>
                 </section>
