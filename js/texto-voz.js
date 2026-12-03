@@ -3,12 +3,14 @@
   "use strict";
   window.BV_TEXTO_VOZ = function (valor) {
     return String(valor || "").normalize("NFC")
-      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, " ")
       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
       .replace(/https?:\/\/\S+/g, " ")
+      .replace(/<\/?[a-z][^>]*>/gi, " ")
+      .replace(/&nbsp;/g, " ").replace(/&amp;/g, " y ")
       .replace(/[*_`#~|]+/g, " ")
       .replace(/[\u00ad\u200b\ufeff]/g, "")
-      .replace(/\s+/g, " ").trim();
+      .replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
   };
   window.BV_FRAGMENTOS_VOZ = function (texto, maximo = 220) {
     const partes = [];

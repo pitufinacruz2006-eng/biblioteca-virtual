@@ -25,39 +25,35 @@
     try { localStorage.setItem(CLAVE_ESCALA, String(valor)); } catch (e) { /* no crítico */ }
   }
 
-  function bloqueHTML(b) {
+  function bloqueHTML(original) {
+    const b = BV.contenido.bloques([original])[0];
     if (!b) return "";
-    const original = b.texto || b.x || "";
-    if (/^[\s*]+$/.test(original)) return '<hr class="separador-lectura" aria-hidden="true">';
-    const texto = esc(original);
-    switch (b.tipo || b.t) {
-      case "h2": return `<h2>${texto}</h2>`;
-      case "verso": return `<p class="verso">${texto}</p>`;
-      case "dialogo": return `<p class="dialogo"><strong>${esc(b.quien || "Personaje")}</strong>${texto}</p>`;
-      case "acotacion": return `<p class="acotacion">${texto}</p>`;
-      case "moral": return `<p class="moral">${texto}</p>`;
-      case "dato": return `<aside class="dato">${texto}</aside>`;
+    if (/^[\s*]+$/.test(b.x || "")) return '<hr class="separador-lectura" aria-hidden="true">';
+    const texto = esc(b.x || "");
+    const voz = ' data-narrar="true"';
+    switch (b.t) {
+      case "h2": return `<h2${voz}>${texto}</h2>`;
+      case "verso": return `<p class="verso"${voz}>${texto}</p>`;
+      case "dialogo": return `<p class="dialogo"${voz}><strong>${esc(b.quien || "Personaje")}:</strong> ${texto}</p>`;
+      case "acotacion": return `<p class="acotacion"${voz}>${texto}</p>`;
+      case "moral": return `<p class="moral"${voz}>${texto}</p>`;
+      case "dato": return `<aside class="dato"${voz}>${texto}</aside>`;
       case "nota": return `<p class="nota">${texto}</p>`;
-      case "lista": return `<ul class="lista-poema">${(b.items || []).map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`;
-      case "comic": return `<div class="lector-comic">${(b.paneles || []).map((p) => `
-        <figure class="vineta vineta--${esc(p.escena || "biblioteca")}">
-          <svg class="vineta__icono" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/svg/iconos.svg#book-open-text"></use></svg>
-          <figcaption class="vineta__titulo">${esc(p.titulo || "Viñeta")}</figcaption>
-          <p class="vineta__texto">${esc(p.texto)}</p>
-          <span class="vineta__dialogo">${esc(p.dialogo)}</span>
-        </figure>`).join("")}</div>`;
-      default: return `<p>${texto}</p>`;
+      case "lista": return `<ul class="lista-poema">${b.items.map(i => `<li${voz}>${esc(i)}</li>`).join("")}</ul>`;
+      case "comic": return `<div class="lector-comic">${b.paneles.map(p => `
+        <figure class="vineta"><figcaption class="vineta__titulo">${esc(p.titulo || "Viñeta")}</figcaption>
+        <p class="vineta__texto"${voz}>${esc(p.texto || "")}</p>
+        <p class="vineta__dialogo"${voz}>${esc(p.dialogo || "")}</p></figure>`).join("")}</div>`;
+      default: return `<p${voz}>${texto}</p>`;
     }
   }
 
   function ilustracionHTML(recurso, indice = 0, clase = "") {
-    const lista = (window.BV_ILUSTRACIONES || {})[recurso.id] || [];
-    if (indice === 0 || !lista.length) return `<figure class="lector-ilustracion ${clase}"><img src="assets/arte/${esc(recurso.id)}.svg" alt="${esc(recurso.titulo)}" width="800" height="500"></figure>`;
-    const ilu = lista[indice % lista.length];
-    return `<figure class="lector-ilustracion ${clase}">
-      <img src="${esc(ilu.archivo)}" alt="${esc(ilu.alt)}" width="800" height="500" loading="lazy">
-      ${ilu.titulo ? `<figcaption>${esc(ilu.titulo)}</figcaption>` : ""}
-    </figure>`;
+    if (indice > 1) return "";
+    const arte = (window.BV_ARTE || {})[recurso.id];
+    const origen = arte?.archivo || recurso.portadaOriginal;
+    if (!origen) return "";
+    return `<figure class="lector-ilustracion ${clase}"><img src="${esc(origen)}" alt="${esc(arte?.alt || recurso.titulo)}" width="768" height="512" loading="lazy"></figure>`;
   }
 
   function seccionesDe(recurso) {
@@ -65,11 +61,11 @@
     if (clasicos[recurso.id]) {
       return clasicos[recurso.id].map((cap) => ({
         titulo: cap.titulo,
-        bloques: cap.parrafos.map((p) => ({ t: p.tipo || "p", x: p.texto }))
+        bloques: BV.contenido.bloques(cap.parrafos)
       }));
     }
     const texto = (window.BV_TEXTOS || {})[recurso.id];
-    if (texto) return [{ titulo: "La lectura", bloques: texto.bloques || [] }];
+    if (texto) return [{ titulo: "La lectura", bloques: BV.contenido.bloques(texto.bloques) }];
     return [];
   }
 
@@ -205,10 +201,7 @@
               <section class="libro-impresion__capitulo">
                 <div class="impreso-etiqueta">Biblioteca Virtual · ${i+1} / ${secciones.length}</div><h2>${esc(s.titulo)}</h2>
                 ${ilustracionHTML(recurso,i+1)}
-                ${s.bloques.map((b) => {
-                  if ((b.t === "verso" || b.tipo === "verso")) return `<p class="verso-impreso">${esc(b.x || b.texto)}</p>`;
-                  return `<p>${esc(b.x || b.texto || "")}</p>`;
-                }).join("")}
+                ${s.bloques.map(bloqueHTML).join("")}
               </section>`).join("")}
             <div class="libro-impresion__colofon">
               <h2>Fuente y licencia</h2>
@@ -260,18 +253,6 @@
             hoja.replaceChildren(...p.nodos.map(x=>x.cloneNode(true)));
             hoja.scrollTop = 0;
             
-            const arte=(window.BV_ILUSTRACIONES||{})[recurso.id]||[];
-            if(arte.length && !hoja.querySelector("img")){
-              const ultimo=hoja.lastElementChild;
-              const libre=ultimo?hoja.getBoundingClientRect().bottom-ultimo.getBoundingClientRect().bottom-24:0;
-              if(libre>105){
-                const figura=document.createElement("figure");figura.className="hoja-relleno";
-                figura.style.cssText="margin:8px auto 0;text-align:center";
-                const img=document.createElement("img");const ilu=arte[p.cap%arte.length];
-                img.src=ilu.archivo;img.alt=ilu.alt;img.style.cssText="display:block;margin:auto;width:auto;max-width:100%;height:"+Math.min(180,libre-16)+"px;object-fit:contain;border-radius:10px";
-                figura.append(img);hoja.append(figura);
-              }
-            }
             if(animar && !estado().movimiento && !matchMedia("(prefers-reduced-motion: reduce)").matches && hoja.animate) hoja.animate([{transform:"rotateY(12deg)",opacity:.65},{transform:"rotateY(0)",opacity:1}],{duration:300,easing:"ease-out"});
             salida.textContent = "Página "+(actual+1)+" / "+paginas.length+" · Cap. "+(p.cap+1);
             anterior.disabled = actual===0; siguiente.textContent = actual===paginas.length-1 ? "Finalizar ✓" : "Siguiente ›";
@@ -350,7 +331,7 @@
           }
           function narrarPagina(){
             const token=turno;
-            const bloques=Array.from(hoja.querySelectorAll("h2,p,li,aside")).filter(n=>BV.voz.limpiar(n.textContent)&&!n.closest(".hoja-relleno,.nota"));
+            const bloques=Array.from(hoja.querySelectorAll("[data-narrar]")).filter(n=>BV.voz.limpiar(n.innerText || n.textContent)&&!n.closest(".nota")&&!/^(MOLAREJA|MORALEJA)$/i.test(n.textContent.trim()));
             let i=0, segmento=0;
             function paso(){
               if(!narrando||token!==turno)return;
@@ -363,7 +344,7 @@
               }
               const n=bloques[i]; n.classList.add("voz-activa");
               n.scrollIntoView({block:"nearest",inline:"nearest"});
-              const original=n.textContent.trim();
+              const original=(n.innerText || n.textContent).trim();
               const texto=BV.voz.limpiar(original);
               const partes=BV.voz.fragmentar(texto), parte=partes[segmento++];
               if(segmento>=partes.length){segmento=0;i++;}

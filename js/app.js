@@ -98,6 +98,7 @@
     paginaActual = pagina;
     vista.innerHTML = pagina.html || "";
     document.title = pagina.titulo || "Biblioteca Virtual";
+    document.dispatchEvent(new CustomEvent("bv:ruta", { detail: { seccion: seccion || "inicio", id } }));
     navActiva(segmentos);
     BV.componentes.estrellasHeader();
 
@@ -343,7 +344,7 @@
     inicializarNavegacion();
     inicializarAjustes();
     inicializarDelegados();
-    inicializarMascota();
+    // Pío se inicializa en pio.js.
     renderizar();
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
@@ -367,17 +368,9 @@
  document.querySelectorAll("[data-bv-instalar]").forEach(b=>b.addEventListener("click",async()=>{if(promptEvent){const p=promptEvent;promptEvent=null;try{await p.prompt();await p.userChoice;dismiss();}catch(e){say("No se pudo abrir la instalación.");}}else{dismiss();const dialog=document.getElementById("dialogo-ajustes");if(!dialog.open)document.getElementById("btn-ajustes")?.click();const guia=document.getElementById("bv-guia-instalar");if(guia){guia.open=true;guia.scrollIntoView({block:"nearest"});}}}));
  document.getElementById("bv-ocultar-instalar")?.addEventListener("click",dismiss);
  document.getElementById("bv-actualizar")?.addEventListener("click",async()=>{try{if(!navigator.onLine)throw Error();const r=await navigator.serviceWorker.getRegistration();if(!r)throw Error();await r.update();say(r.installing||r.waiting?"Descargando actualización. Abre de nuevo la biblioteca cuando termine.":"Comprobación terminada. Si hay una versión nueva, se aplicará automáticamente.");}catch(e){say("No se pudo comprobar. Revisa tu conexión y navegador.");}});
- document.getElementById("bv-offline")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{if(!navigator.onLine||!navigator.serviceWorker?.controller)throw Error();const urls=[...new Set((window.BV_CATALOGO||[]).filter(x=>x.tipo==="pdf"&&x.archivo&&x.acceso==="abierto").map(x=>x.archivo))];const cache=await caches.open("bv-libros-offline");let ok=0;for(const url of urls){try{await cache.add(url);ok++;}catch(e){}say("Libros descargados: "+ok+" de "+urls.length);}say(ok+" de "+urls.length+" PDF guardados. Los cuentos de texto se incluyen en la aplicación.");}catch(e){say("Conéctate a internet y vuelve a abrir la biblioteca antes de descargar.");}finally{b.disabled=false;}});
+ document.getElementById("bv-offline")?.addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;try{if(!navigator.onLine||!navigator.serviceWorker?.controller)throw Error();const urls=(window.BV_CATALOGO||[]).filter(x=>x.tipo==="pdf"&&x.acceso==="abierto").map(x=>`data/clasicos/${encodeURIComponent(x.id)}.json`);const cache=await caches.open("bv-lecturas-descargadas");let ok=0;for(const url of urls){try{await cache.add(url);ok++;}catch(e){}say("Libros descargados: "+ok+" de "+urls.length);}say(ok+" de "+urls.length+" clásicos guardados. Los cuentos, poemas e ilustraciones se incluyen en la aplicación.");}catch(e){say("Conéctate a internet y vuelve a abrir la biblioteca antes de descargar.");}finally{b.disabled=false;}});
  document.getElementById("bv-respaldo")?.addEventListener("click",()=>{const blob=new Blob([JSON.stringify(window.BV.store.estado,null,2)],{type:"application/json"});const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download="biblioteca-progreso.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
  refresh();
 })();
 
 (function(){function nav(){const r=location.hash.split("?")[0];document.querySelectorAll(".pio-nav a").forEach(a=>{const h=a.getAttribute("href");if(r===h||h==="#/juegos"&&r.startsWith("#/juego/")||h==="#/biblioteca"&&r.startsWith("#/leer/")||!r&&h==="#/inicio")a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}window.addEventListener("hashchange",nav);nav();})();
-(function(){
-function init(){const b=document.getElementById("mascota-flotante"),p=document.getElementById("burbuja-mascota");if(!b||!p)return;let start=null,moved=false,block=false;
-function place(x,y){const limit=innerWidth<=900?96:12;const w=b.offsetWidth||64,h=b.offsetHeight||64;x=Math.max(8,Math.min(innerWidth-w-8,x));y=Math.max(8,Math.min(innerHeight-h-limit,y));b.style.setProperty("left",x+"px","important");b.style.setProperty("top",y+"px","important");b.style.setProperty("right","auto","important");b.style.setProperty("bottom","auto","important");const pw=Math.min(300,innerWidth-24);p.style.width=pw+"px";p.style.left=Math.max(12,Math.min(innerWidth-pw-12,x+w-pw))+"px";p.style.right="auto";p.style.bottom="auto";p.style.top=Math.max(12,Math.min(innerHeight-(p.offsetHeight||180)-limit,y>220?y-(p.offsetHeight||180)-10:y+h+10))+"px";}
-b.addEventListener("pointerdown",e=>{if(e.button!==0)return;const r=b.getBoundingClientRect();start={x:e.clientX,y:e.clientY,l:r.left,t:r.top};moved=false;b.setPointerCapture(e.pointerId);});b.addEventListener("pointermove",e=>{if(!start)return;let dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.hypot(dx,dy)>7)moved=true;if(moved)place(start.l+dx,start.t+dy);});function end(){if(moved){block=true;setTimeout(()=>block=false,300);try{localStorage.setItem("bv:pio-pos",JSON.stringify([parseFloat(b.style.left),parseFloat(b.style.top)]));}catch(e){}}start=null;}b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);b.addEventListener("click",e=>{if(block){e.stopImmediatePropagation();e.preventDefault();}},true);
-try{const pos=JSON.parse(localStorage.getItem("bv:pio-pos"));if(pos)place(...pos);}catch(e){}window.addEventListener("resize",()=>{if(b.style.left)place(parseFloat(b.style.left),parseFloat(b.style.top));});new MutationObserver(()=>{if(!p.hidden&&b.style.left)place(parseFloat(b.style.left),parseFloat(b.style.top));}).observe(p,{attributes:true,attributeFilter:["hidden"]});
-setInterval(()=>{if(document.hidden||!p.hidden||document.querySelector("dialog[open]")||document.body.classList.contains("lector-paginado")||!/^#\/(inicio|biblioteca)?$/.test(location.hash)&&location.hash)return;b.click();setTimeout(()=>{if(!p.hidden)b.click();},9000);},180000);
-}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
