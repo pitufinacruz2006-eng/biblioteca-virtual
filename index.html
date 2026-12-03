@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Biblioteca Virtual · Un mundo de historias para leer y jugar</title>
   <meta name="description" content="Biblioteca Virtual educativa para preescolar, primaria y secundaria: clásicos, cuentos, poemas, leyendas, juegos de lectura, logros y diplomas. Accesible, gratuita y sin publicidad.">
-  <meta name="theme-color" content="#19123b">
+  <meta name="theme-color" content="#17665e">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Biblioteca Virtual · Un mundo de historias">
   <meta property="og:description" content="Lee, escucha y juega. Una biblioteca mágica para estudiantes de preescolar, primaria y secundaria.">
@@ -14,11 +14,12 @@
   <link rel="icon" href="assets/img/icono-biblioteca.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/icono-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/base.css?v=8">
-  <link rel="stylesheet" href="css/paginas.css?v=8">
-  <link rel="stylesheet" href="css/juegos.css?v=8">
-  <link rel="stylesheet" href="css/lector.css?v=8">
-  <link rel="stylesheet" href="css/adaptable.css?v=8">
+  <link rel="stylesheet" href="css/base.css?v=9">
+  <link rel="stylesheet" href="css/paginas.css?v=9">
+  <link rel="stylesheet" href="css/juegos.css?v=9">
+  <link rel="stylesheet" href="css/lector.css?v=9">
+  <link rel="stylesheet" href="css/adaptable.css?v=9">
+  <link rel="stylesheet" href="css/editorial.css?v=9">
 </head>
 <body>
   <a class="salto-contenido" href="#vista">Saltar al contenido principal</a>
@@ -37,7 +38,7 @@
   <header class="cabecera" id="cabecera">
     <div class="cabecera__interior">
       <a class="marca" href="#/inicio" aria-label="Biblioteca Virtual, ir al inicio">
-        <span class="marca__icono" aria-hidden="true"><img src="assets/img/icono-biblioteca.svg" alt="" width="48" height="48"></span>
+        <span class="marca__icono" aria-hidden="true"><img src="assets/img/pio-quieto.webp" alt="" width="48" height="48"></span>
         <span class="marca__texto">
           <strong>Biblioteca</strong>
           <span>Virtual</span>
@@ -101,7 +102,7 @@
   <footer class="pie" id="pie">
     <div class="pie__interior">
       <div class="pie__marca">
-        <span class="marca__icono marca__icono--grande" aria-hidden="true"><img src="assets/img/icono-biblioteca.svg" alt="" width="48" height="48"></span>
+        <span class="marca__icono marca__icono--grande" aria-hidden="true"><img src="assets/img/pio-quieto.webp" alt="" width="48" height="48"></span>
         <div>
           <strong>Biblioteca Virtual</strong>
           <p>Un mundo de historias para leer, escuchar y jugar.</p>
@@ -124,7 +125,7 @@
         </div>
         <div>
           <h2>Contacto y créditos</h2>
-          <a href="https://github.com/guadalupejesus117/biblioteca-virtual" target="_blank" rel="noopener noreferrer">Código en GitHub <svg class="icono icono--xs" aria-hidden="true"><use href="assets/svg/iconos.svg#external-link"></use></svg></a>
+          <a href="https://github.com/pitufinacruz2006-eng/biblioteca-virtual" target="_blank" rel="noopener noreferrer">Código en GitHub <svg class="icono icono--xs" aria-hidden="true"><use href="assets/svg/iconos.svg#external-link"></use></svg></a>
           <a href="#/informacion#creditos">Créditos y tecnologías</a>
           <a href="#/informacion#fuentes">Fuentes consultadas</a>
           <a href="#/informacion#aviso">Aviso educativo</a>
@@ -137,8 +138,8 @@
     </div>
   </footer>
 
-  <button type="button" class="mascota-flotante" id="mascota-flotante" aria-expanded="false" aria-controls="burbuja-mascota" title="Hablar con Pío">
-    <img src="assets/svg/mascota-draco.svg" alt="" width="72" height="72">
+  <button type="button" class="mascota-flotante" id="mascota-flotante" aria-expanded="false" aria-controls="burbuja-mascota" title="Hablar con Pío. Arrastra para moverlo; con teclado, Alt y flechas.">
+    <img src="assets/img/pio-reposo.webp" alt="" width="112" height="112" id="pio-imagen">
     <span class="visualmente-oculto">Abrir consejos de Pío</span>
   </button>
   <div class="burbuja-mascota" id="burbuja-mascota" role="status" hidden>
@@ -161,7 +162,7 @@
       </button>
     </div>
     <div class="dialogo-ajustes__cuerpo">
-      <section aria-labelledby="ajuste-app"><h3 id="ajuste-app">Aplicación e instalación</h3><p id="bv-estado-app" class="bv-estado" role="status">Comprobando disponibilidad…</p><div class="bv-ajustes-acciones"><button type="button" class="boton boton--primario" data-bv-instalar>Instalar biblioteca</button><button type="button" class="boton boton--suave" id="bv-actualizar">Buscar actualizaciones</button><button type="button" class="boton boton--suave" id="bv-offline">Descargar libros para leer sin internet</button></div><details id="bv-guia-instalar"><summary>Cómo instalar o crear un acceso directo</summary><h4>Android · Chrome o Edge</h4><ol><li>Abre Biblioteca Virtual en el navegador.</li><li>Abre el menú de tres puntos.</li><li>Selecciona Instalar aplicación o Añadir a pantalla de inicio.</li><li>Confirma y abre el icono de la biblioteca.</li></ol><h4>iPhone o iPad · Safari</h4><ol><li>Abre la página en Safari.</li><li>Pulsa Compartir.</li><li>Selecciona Añadir a pantalla de inicio.</li><li>Confirma con Añadir.</li></ol><h4>Computadora · Chrome o Edge</h4><ol><li>Abre la biblioteca.</li><li>Busca el icono de instalación en la barra de direcciones o la opción de instalar en el menú.</li><li>Confirma. Si solo aparece Crear acceso directo, puedes usar esa opción.</li></ol><p>Los nombres pueden variar según el navegador. Si abriste el enlace dentro de otra aplicación, ábrelo primero en tu navegador.</p></details><p class="texto-ayuda">Las actualizaciones se descargan al conectarte. Tus estrellas, favoritos y progreso permanecen en este navegador. Los PDF requieren descarga previa; la voz sin internet depende de tu dispositivo.</p></section>
+      <section aria-labelledby="ajuste-app"><h3 id="ajuste-app">Aplicación e instalación</h3><p id="bv-estado-app" class="bv-estado" role="status">Comprobando disponibilidad…</p><div class="bv-ajustes-acciones"><button type="button" class="boton boton--primario" data-bv-instalar>Instalar biblioteca</button><button type="button" class="boton boton--suave" id="bv-actualizar">Buscar actualizaciones</button><button type="button" class="boton boton--suave" id="bv-offline">Descargar libros para leer sin internet</button></div><details id="bv-guia-instalar"><summary>Cómo instalar o crear un acceso directo</summary><h4>Android · Chrome o Edge</h4><ol><li>Abre Biblioteca Virtual en el navegador.</li><li>Abre el menú de tres puntos.</li><li>Selecciona Instalar aplicación o Añadir a pantalla de inicio.</li><li>Confirma y abre el icono de la biblioteca.</li></ol><h4>iPhone o iPad · Safari</h4><ol><li>Abre la página en Safari.</li><li>Pulsa Compartir.</li><li>Selecciona Añadir a pantalla de inicio.</li><li>Confirma con Añadir.</li></ol><h4>Computadora · Chrome o Edge</h4><ol><li>Abre la biblioteca.</li><li>Busca el icono de instalación en la barra de direcciones o la opción de instalar en el menú.</li><li>Confirma. Si solo aparece Crear acceso directo, puedes usar esa opción.</li></ol><p>Los nombres pueden variar según el navegador. Si abriste el enlace dentro de otra aplicación, ábrelo primero en tu navegador.</p></details><p class="texto-ayuda">Las actualizaciones se descargan al conectarte. Tus estrellas, favoritos y progreso permanecen en este navegador. Las lecturas y las ilustraciones se guardan al instalar la biblioteca. La voz sin internet depende de las voces instaladas en tu dispositivo.</p></section>
       <section aria-labelledby="ajuste-tema">
         <h3 id="ajuste-tema">Tema de la biblioteca</h3>
         <div class="grupo-opciones" role="group" aria-label="Tema de color">
@@ -181,6 +182,7 @@
         </div>
       </section>
 
+      <section aria-labelledby="ajuste-pio"><h3 id="ajuste-pio">Tu compañero de lectura</h3><label class="interruptor"><span><strong>Mostrar a Pío</strong><small>Consejos y ánimo. Puedes arrastrarlo para moverlo.</small></span><input type="checkbox" id="ajuste-mascota" checked><span class="interruptor__pista" aria-hidden="true"></span></label><button type="button" class="boton-enlace" id="pio-restablecer">Devolver a Pío a su lugar</button></section>
       <section aria-labelledby="ajuste-lectura">
         <h3 id="ajuste-lectura">Comodidad visual</h3>
         <label class="interruptor">
@@ -236,19 +238,22 @@
   <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
   <div class="confeti" id="confeti" aria-hidden="true"></div>
 
-  <script src="data/catalogo.js?v=8" defer></script>
-  <script src="data/generos.js?v=8" defer></script>
-  <script src="data/logros.js?v=8" defer></script>
-  <script src="data/textos.js?v=8" defer></script>
-  <script src="data/juegos.js?v=8" defer></script>
-  <script src="data/ilustraciones.js?v=8" defer></script>
-  <script src="js/texto-voz.js?v=8" defer></script>
-  <script src="js/nucleo.js?v=8" defer></script>
-  <script src="js/componentes.js?v=8" defer></script>
-  <script src="js/secciones.js?v=8" defer></script>
-  <script src="js/pdf-local.js?v=8" defer></script>
-  <script src="js/lector.js?v=8" defer></script>
-  <script src="js/juegos.js?v=8" defer></script>
-  <script src="js/app.js?v=8" defer></script>
+  <script src="data/catalogo.js?v=9" defer></script>
+  <script src="data/generos.js?v=9" defer></script>
+  <script src="data/logros.js?v=9" defer></script>
+  <script src="data/textos.js?v=9" defer></script>
+  <script src="data/juegos.js?v=9" defer></script>
+  <script src="data/ilustraciones.js?v=9" defer></script>
+  <script src="js/texto-voz.js?v=9" defer></script>
+  <script src="js/nucleo.js?v=9" defer></script>
+  <script src="data/arte-editorial.js?v=9" defer></script>
+  <script src="js/contenido.js?v=9" defer></script>
+  <script src="js/componentes.js?v=9" defer></script>
+  <script src="js/secciones.js?v=9" defer></script>
+  <script src="js/pdf-local.js?v=9" defer></script>
+  <script src="js/lector.js?v=9" defer></script>
+  <script src="js/juegos.js?v=9" defer></script>
+  <script src="js/app.js?v=9" defer></script>
+  <script src="js/pio.js?v=9" defer></script>
 </body>
 </html>
