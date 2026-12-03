@@ -4,7 +4,7 @@ const path = require('node:path');
 global.window = {};
 require('../js/texto-voz.js');
 assert.equal(window.BV_TEXTO_VOZ('* * *'), '');
-assert.equal(window.BV_TEXTO_VOZ('**Hola**, _Margarita_. [Leer](https://example.com)'), 'Hola , Margarita . Leer');
+assert.equal(window.BV_TEXTO_VOZ('**Hola**, _Margarita_. [Leer](https://example.com)'), 'Hola, Margarita. Leer');
 assert.equal(window.BV_TEXTO_VOZ('¿Cómo estás? ¡Bien!'), '¿Cómo estás? ¡Bien!');
 const largo = 'Una historia sin puntos ni comas que continúa '.repeat(100);
 const partes = window.BV_FRAGMENTOS_VOZ(largo.trim());
